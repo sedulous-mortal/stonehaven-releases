@@ -20,7 +20,7 @@ You only do this once, and it takes about ten minutes.
 2. **Get Tailscale.** It's a free app that links your PC to the server. Download it from
    [tailscale.com/download](https://tailscale.com/download), install it like any app, and sign in with
    your Google, Microsoft or Apple account.
-3. **Accept your invite.** Open the invite link you were sent and click **Accept**.
+3. **Accept your invite.** Open the invite link we sent you in Discord DMs and click **Accept**.
 4. **Join.** Open Stonehaven, click **Join a server**, type the server address **`100.71.148.55`** and click
    **Join**. Then click **Create account**, pick a username and password, and make your character.
 
