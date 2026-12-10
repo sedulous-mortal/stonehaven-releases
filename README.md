@@ -4,13 +4,16 @@ Downloads and patch notes for **Stonehaven**, a fantasy game for Windows PCs.
 
 ## Get the game
 
-1. Open the [latest release](../../releases/latest) and download **Stonehaven-Windows-SP.zip**
-   ([direct link](../../releases/latest/download/Stonehaven-Windows-SP.zip)).
-2. Unzip it anywhere you like, for example into `Documents\Stonehaven`.
-3. Double-click **Stonehaven.exe**.
+1. Download the **[Stonehaven Launcher](../../releases/latest/download/Stonehaven-Launcher.exe)**.
+2. Open it and click **Install**. It takes a few seconds and doesn't need an admin password.
+3. Play from the **Stonehaven** shortcut on your desktop or in the Start menu (or open the launcher again:
+   once the game is installed, it just starts it).
 
 Windows may say it "protected your PC", because the game isn't signed by a big publisher yet.
 Click **More info**, then **Run anyway**.
+
+To remove it, go to **Settings > Apps**, find **Stonehaven** and click **Uninstall**. Your characters stay on
+your PC in case you come back.
 
 ## Play with friends
 
@@ -31,8 +34,11 @@ stuck? Send a photo of the screen to whoever invited you.
 
 ## Updating
 
-Download the newest zip and unzip it over the old folder (or into a new one). Your characters
-are saved separately on your PC, so they carry over.
+When a new version is out, the game says so on its start screen: click **Update now** and it downloads the
+update, installs it and opens again. Your characters and settings carry over.
+
+Still have the old zip version? Open the launcher once; after that the game updates itself. You can then
+delete the old unzipped folder (your characters are saved separately, so they carry over).
 
 ## What's new
 
