@@ -1,0 +1,104 @@
+# Lives in the public releases repo (.github/workflows/server-heartbeat.yml), where Actions minutes
+# are free; this copy in deploy/watchdog is the source. setup.ps1 installs it.
+# Every hour it reads the heartbeat the Mac's watchdog writes to a secret gist every 5 minutes, and
+# emails the owner from their Gmail once per outage when the Mac has gone quiet (off, asleep,
+# offline or the watchdog itself broken). The Mac emails "The Mac is back" when it returns.
+# Secrets: HEARTBEAT_GIST, SMTP_USER, SMTP_PASSWORD (Gmail app password), MAIL_TO.
+# Logs here are public, so they say nothing about the server beyond "fresh" or "stale".
+name: Heartbeat
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: Send a test email
+        type: boolean
+        default: false
+
+permissions:
+  actions: write # cache, and keeping this schedule enabled
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read the heartbeat
+        id: beat
+        env:
+          GIST: ${{ secrets.HEARTBEAT_GIST }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          beat="$(gh api "gists/$GIST" -q '.files["heartbeat.txt"].content' 2>/dev/null || true)"
+          epoch="${beat%% *}"
+          if ! [[ "$epoch" =~ ^[0-9]+$ ]]; then
+            echo "Couldn't read the heartbeat; not alerting (GitHub trouble is more likely than the Mac)."
+            echo "stale=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          age=$(( ($(date -u +%s) - epoch) / 60 ))
+          echo "epoch=$epoch" >> "$GITHUB_OUTPUT"
+          echo "age=$age" >> "$GITHUB_OUTPUT"
+          echo "last=$(date -u -d "@$epoch" '+%a %d %b %H:%M UTC')" >> "$GITHUB_OUTPUT"
+          if [ "$age" -ge 45 ]; then echo "stale=true" >> "$GITHUB_OUTPUT"; echo "stale"; else echo "stale=false" >> "$GITHUB_OUTPUT"; echo "fresh"; fi
+
+      - name: Already emailed about this one?
+        if: steps.beat.outputs.stale == 'true'
+        id: seen
+        uses: actions/cache/restore@v4
+        with:
+          path: .alerted
+          key: alerted-${{ steps.beat.outputs.epoch }}
+          lookup-only: true
+
+      - name: Email
+        if: (steps.beat.outputs.stale == 'true' && steps.seen.outputs.cache-hit != 'true') || inputs.test
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          TEST: ${{ inputs.test }}
+          AGE: ${{ steps.beat.outputs.age }}
+          LAST: ${{ steps.beat.outputs.last }}
+        run: |
+          python3 - <<'PY'
+          import os, smtplib
+          from email.message import EmailMessage
+          m = EmailMessage()
+          m["From"] = f"Stonehaven server <{os.environ['SMTP_USER']}>"
+          m["To"] = os.environ.get("MAIL_TO") or os.environ["SMTP_USER"]
+          if os.environ.get("TEST") == "true":
+              m["Subject"] = "[Stonehaven server] GitHub heartbeat check is on"
+              m.set_content(
+                  "This is a test from the hourly GitHub check on your Mac server.\n\n"
+                  "If the Mac stops reporting in (it does every 5 minutes) for 45 minutes or more, you'll get\n"
+                  "one email from here. The last report was: " + (os.environ.get("LAST") or "not read") + ".\n")
+          else:
+              m["Subject"] = "[Stonehaven server] The Mac has gone quiet"
+              m.set_content(
+                  f"The Mac server hasn't reported in for about {os.environ['AGE']} minutes (last: {os.environ['LAST']}).\n\n"
+                  "It's probably off, asleep, out of power or without internet, so the game server is\n"
+                  "likely unreachable for friends too. Things to check: is it plugged in and awake, is\n"
+                  "the Wi-Fi up, does `ssh stonehaven-mac` work?\n\n"
+                  "You'll get one email per outage from here; the Mac emails \"The Mac is back\" when it returns.\n")
+          with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
+              s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"])
+              s.send_message(m)
+          print("sent")
+          PY
+          mkdir -p .alerted && touch .alerted/sent
+
+      - name: Remember it
+        if: steps.beat.outputs.stale == 'true' && steps.seen.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .alerted
+          key: alerted-${{ steps.beat.outputs.epoch }}
+
+      # GitHub switches off schedules in public repos after 60 days without commits; this resets that.
+      - name: Keep the schedule on
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/server-heartbeat.yml/enable" >/dev/null || true
