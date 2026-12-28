@@ -2,6 +2,23 @@
 
 Downloads and patch notes for **Stonehaven**, a fantasy game for Windows PCs.
 
+## Will it run on my PC?
+
+| | Minimum | Recommended |
+|---|---|---|
+| **System** | Windows 10, 64-bit | Windows 11, 64-bit |
+| **Processor** | 64-bit, 2 cores (Intel Core i3 / AMD Ryzen 3 or similar) | 4 cores or more (Intel Core i5 / AMD Ryzen 5 or similar) |
+| **Memory** | 4 GB RAM | 8 GB RAM |
+| **Graphics** | Built-in graphics with DirectX 12 or Vulkan (Intel HD 510 or newer, AMD Radeon R5 or newer) | A graphics card such as an NVIDIA GTX 1050 / AMD RX 460 or better |
+| **Storage** | 500 MB free | 1 GB free |
+| **Internet** | Only to download, update, or play with friends | Same |
+
+**Nothing else to install.** The game brings everything it needs.
+
+**Older or slower PC?** On built-in graphics the game starts on **Low** settings. If it closes by itself, it lowers the settings next time. If it keeps closing, it switches on its own to DirectX 12 and then to **OpenGL safe mode**. Safe mode runs on graphics as old as an Intel HD 2500, though the game looks a little plainer. You can change these in **Settings** (`Esc`).
+
+**For reference:** a PC with an NVIDIA RTX 4060 runs it at about 80 frames a second on High, 100 on Medium and 115 on Low (1080p).
+
 ## Get the game
 
 1. Download the **[Stonehaven Launcher](../../releases/latest/download/Stonehaven-Launcher.exe)**.
